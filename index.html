@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Elegant Aurora: Math & Love 💖</title>
+    
+    <!-- FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- CSS (TIDAK DIUBAH) -->
+    <style>
+        :root {
+            /* --- COLOR PALETTE (Aurora Theme) --- */
+            --c-purple-soft: #E0C3FC;
+            --c-blue-soft: #8EC5FC;
+            --c-peach-soft: #FFD6A5;
+            --c-white-glass: rgba(255, 255, 255, 0.25);
+            --c-border-glass: rgba(255, 255, 255, 0.6);
+            --c-shadow-glass: 0 8px 32px 0 rgba(142, 197, 252, 0.2);
+            --c-text-primary: #2c3e50;
+            --c-text-accent: #5a4b81;
+            --c-text-light: #ffffff;
+            --ease-out-back: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0; padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            color: var(--c-text-primary);
+            width: 100vw; height: 100vh;
+            overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+            background: #E0C3FC;
+        }
+
+        .aurora-bg {
+            position: fixed; top: 0; left: 0; width: 400%; height: 400%; z-index: -2;
+            background: linear-gradient(45deg, var(--c-purple-soft), var(--c-blue-soft), var(--c-peach-soft), var(--c-purple-soft));
+            background-size: 400% 400%;
+            animation: auroraFlow 15s ease infinite;
+        }
+        @keyframes auroraFlow {
+            0% { transform: translate(0, 0); background-position: 0% 50%; }
+            50% { transform: translate(-50px, -50px); background-position: 100% 50%; }
+            100% { transform: translate(0, 0); background-position: 0% 50%; }
+        }
+
+        #fx-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 999; pointer-events: none; }
+
+        #app-container {
+            position: relative; z-index: 10; width: 100%; height: 100%; padding: 20px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .glass-card {
+            width: 100%; max-width: 600px;
+            background: var(--c-white-glass);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--c-border-glass); border-top: 1px solid rgba(255,255,255,0.8);
+            border-radius: 30px; padding: 30px 20px;
+            box-shadow: var(--c-shadow-glass);
+            text-align: center; display: flex; flex-direction: column; align-items: center;
+            transition: transform 0.4s var(--ease-out-back), opacity 0.4s;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Fredoka', sans-serif; font-size: clamp(2rem, 5vw, 3rem);
+            color: var(--c-text-accent); margin-bottom: 10px; line-height: 1.1;
+        }
+        p { font-size: 1.1rem; color: var(--c-text-primary); opacity: 0.8; margin-bottom: 20px; }
+
+        .equation-display {
+            font-family: 'Outfit', sans-serif; font-weight: 900;
+            font-size: clamp(1.8rem, 8vw, 3.5rem); color: var(--c-text-accent);
+            margin: 20px 0; white-space: nowrap; text-shadow: 2px 2px 0px rgba(255,255,255,0.5);
+            width: 100%; overflow-x: visible;
+        }
+
+        .input-group { display: flex; gap: 15px; justify-content: center; width: 100%; margin-bottom: 25px; }
+        
+        input {
+            width: 80px; height: 80px; border-radius: 20px;
+            border: 2px solid rgba(255,255,255,0.5); background: rgba(255, 255, 255, 0.6);
+            text-align: center; font-family: 'Outfit', sans-serif; font-weight: 700;
+            font-size: 2rem; color: var(--c-text-accent); outline: none; transition: all 0.3s;
+            -moz-appearance: textfield;
+        }
+        input:focus { background: #fff; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(142, 197, 252, 0.3); border-color: var(--c-blue-soft); }
+        input[type="text"] { width: 100%; max-width: 300px; font-size: 1.2rem; height: 60px; }
+
+        .btn-aurora {
+            background: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 100%);
+            color: var(--c-text-accent); border: none; padding: 18px 40px;
+            border-radius: 50px; font-family: 'Fredoka', sans-serif; font-weight: 600;
+            font-size: 1.2rem; cursor: pointer; box-shadow: 0 10px 25px rgba(255, 154, 158, 0.4);
+            transition: all 0.3s var(--ease-out-back); position: relative; overflow: hidden;
+            width: 100%; max-width: 350px; letter-spacing: 1px;
+        }
+        .btn-aurora:active { transform: scale(0.95); box-shadow: 0 5px 10px rgba(255, 154, 158, 0.4); }
+        .btn-aurora:hover::after { opacity: 1; }
+
+        .admin-table-container {
+            width: 100%; max-height: 50vh; overflow-y: auto;
+            background: rgba(255,255,255,0.4); border-radius: 15px;
+            margin-top: 15px; border: 1px solid rgba(255,255,255,0.5);
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px; background: rgba(255,255,255,0.8); color: var(--c-text-accent); position: sticky; top: 0; font-size: 0.9rem; }
+        td { padding: 12px; border-bottom: 1px solid rgba(0,0,0,0.05); font-weight: 500; }
+        
+        .btn-snitch { background: none; border: none; font-size: 1.5rem; cursor: pointer; transition: transform 0.2s; filter: grayscale(100%); opacity: 0.6; }
+        .btn-snitch:hover { transform: scale(1.2); filter: grayscale(0%); opacity: 1; }
+
+        .hidden { display: none !important; }
+        .visible { display: flex !important; animation: fadeIn 0.5s forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        #reaction-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 500;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .reaction-card {
+            background: white; padding: 30px; border-radius: 40px;
+            text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            transform: scale(0.5); transition: transform 0.5s var(--ease-out-back);
+        }
+        .emoji-big { font-size: 5rem; display: block; margin-bottom: 10px; }
+
+        #snitch-alarm {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 9999; display: none; background: red;
+            flex-direction: column; justify-content: center; align-items: center;
+            animation: redFlash 0.5s infinite;
+        }
+        @keyframes redFlash { 0%, 100% { background: rgba(255,0,0,0.9); } 50% { background: rgba(100,0,0,0.9); } }
+        .alarm-text { color: white; font-size: 3rem; font-weight: 900; text-shadow: 0 0 10px black; text-align: center; }
+
+        .admin-lock { position: absolute; top: 20px; left: 20px; font-size: 1.2rem; cursor: pointer; opacity: 0.3; z-index: 50; }
+        
+        /* TIMER STYLE */
+        .timer-warning { color: red !important; animation: pulseRed 0.5s infinite; }
+        @keyframes pulseRed { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="aurora-bg"></div>
+    <canvas id="fx-canvas"></canvas>
+
+    <div id="snitch-alarm">
+        <div style="font-size: 6rem;">🚨</div>
+        <div class="alarm-text">KAMU KALAHH!!</div>
+        <div class="alarm-text" style="font-size: 1.5rem; margin-top: 20px;">MAJU KE DEPAN SEKARANG!!</div>
+        <button class="btn-aurora" style="margin-top: 40px; background: white; color: red;" onclick="App.surrender()">SAYA MENGAKU SALAH 😭</button>
+    </div>
+
+    <div id="reaction-overlay">
+        <div class="glass-card reaction-card">
+            <span class="emoji-big" id="react-emoji">😘</span>
+            <h2 id="react-text" style="color: var(--c-text-accent);">Good Job!</h2>
+        </div>
+    </div>
+
+    <div id="app-container">
+        <!-- 1. BOOT SCREEN -->
+        <section id="screen-boot" class="glass-card visible">
+            <h1>Elegant Aurora<br>Math Quiz</h1>
+            <p>Belajar Matematika dengan Estetik ✨</p>
+            <div style="font-size: 4rem; margin: 20px 0;">🌸 💎 💖</div>
+            <button class="btn-aurora" onclick="App.boot()">START EXPERIENCE</button>
+        </section>
+
+        <!-- 2. LOGIN SCREEN -->
+        <section id="screen-login" class="glass-card hidden">
+            <div class="admin-lock" onclick="Admin.showAuth()">🔒</div>
+            <h2>Siapa Kamu?</h2>
+            <p>Masukin nama panggilanmu bestie!</p>
+            <input type="text" id="inp-name" placeholder="Nama Kamu..." maxlength="12" autocomplete="off">
+            <br>
+            <button class="btn-aurora" onclick="App.login()">GASKEUN! 🚀</button>
+        </section>
+
+        <!-- 3. GAME SCREEN -->
+        <section id="screen-game" class="glass-card hidden">
+            <!-- HUD -->
+            <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 700; color: var(--c-text-accent);">
+                <div style="display:flex; gap:10px;">
+                    <span id="hud-name">Player</span>
+                    <span id="hud-timer">⏱️ 120s</span>
+                </div>
+                <span>PTS: <span id="hud-score">0</span></span>
+            </div>
+
+            <p style="margin-bottom: 5px;">Faktorkan persamaan ini:</p>
+            
+            <!-- Equation -->
+            <div class="equation-display" id="eq-text">x² + 5x + 6 = 0</div>
+            
+            <p style="font-size: 0.9rem; margin-bottom: 20px;">(x + <b style="color:#d63384">A</b>)(x + <b style="color:#0dcaf0">B</b>)</p>
+
+            <div class="input-group">
+                <input type="number" id="inp-a" placeholder="A">
+                <input type="number" id="inp-b" placeholder="B">
+            </div>
+
+            <button class="btn-aurora" onclick="Game.check()">KUNCI JAWABAN 🔐</button>
+        </section>
+
+        <!-- 4. NEW RESULT SCREEN (HTML ADDITION) -->
+        <section id="screen-result" class="glass-card hidden">
+            <div style="font-size: 5rem; margin-bottom: 10px;">🏁</div>
+            <h1>WAKTU HABIS!</h1>
+            <p>Skor Akhir Kamu:</p>
+            <div style="font-size: 4rem; font-weight: 900; color: var(--c-text-accent); margin: 10px 0;" id="final-score">0</div>
+            <button class="btn-aurora" onclick="Game.restart()">MAIN LAGI 🔄</button>
+        </section>
+
+        <!-- 5. ADMIN DASHBOARD -->
+        <section id="screen-admin" class="glass-card hidden">
+            <h2>Guru Dashboard 👩‍🏫</h2>
+            <p>Pantau Skor & Ciduk Siswa</p>
+            <div class="admin-table-container">
+                <table id="admin-table">
+                    <thead>
+                        <tr>
+                            <th>NAMA</th>
+                            <th>SKOR</th>
+                            <th style="text-align: center;">CIDUK</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+            <button class="btn-aurora" style="margin-top: 20px; background: transparent; border: 1px solid white;" onclick="location.reload()">LOGOUT</button>
+        </section>
+    </div>
+
+    <!-- JS MODULES -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getDatabase, ref, set, update, onValue, remove, onDisconnect, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+        // =======================================================
+        // ⚠️ CONFIGURATION
+        // =======================================================
+        const firebaseConfig = {
+  apiKey: "AIzaSyDwYenUZGl5VffQ41hEuLpeNW6ZPuRvtj8",
+  authDomain: "faktorisasi-7ee52.firebaseapp.com",
+  databaseURL: "https://faktorisasi-7ee52-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "faktorisasi-7ee52",
+  storageBucket: "faktorisasi-7ee52.firebasestorage.app",
+  messagingSenderId: "844717918449",
+  appId: "1:844717918449:web:8a2c92ffe84219d8970150"
+};
+
+        let db;
+        try {
+            const app = initializeApp(firebaseConfig);
+            db = getDatabase(app);
+            console.log("Firebase Connected");
+        } catch(e) { console.error("Firebase Error:", e); }
+
+        // =======================================================
+        // 🔊 AUDIO ENGINE
+        // =======================================================
+        const AudioEngine = {
+            ctx: null,
+            masterGain: null,
+            isPlaying: false,
+
+            init() {
+                if(!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.value = 0.4;
+                    this.masterGain.connect(this.ctx.destination);
+                }
+                if(this.ctx.state === 'suspended') this.ctx.resume();
+            },
+
+            startMusic() {
+                if(this.isPlaying) return;
+                this.isPlaying = true;
+                this.scheduler();
+            },
+
+            scheduler() {
+                if(!this.isPlaying) return;
+                const t = this.ctx.currentTime;
+                this.playKick(t); this.playKick(t + 0.5);
+                this.playSnare(t + 1.0);
+                this.playHat(t + 0.25); this.playHat(t + 0.75); this.playHat(t + 1.25);
+                this.playChord(t, [349.23, 440.00, 523.25, 659.25]); 
+                setTimeout(() => this.scheduler(), 2000);
+            },
+
+            playKick(t) {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.frequency.setValueAtTime(150, t);
+                osc.frequency.exponentialRampToValueAtTime(0.01, t + 0.5);
+                gain.gain.setValueAtTime(1, t);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 0.5);
+                osc.connect(gain); gain.connect(this.masterGain);
+                osc.start(t); osc.stop(t + 0.5);
+            },
+
+            playSnare(t) {
+                const buffer = this.ctx.createBuffer(1, 44100 * 0.1, 44100);
+                const data = buffer.getChannelData(0);
+                for(let i=0; i<data.length; i++) data[i] = Math.random() * 2 - 1;
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.5, t);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+                noise.connect(gain); gain.connect(this.masterGain);
+                noise.start(t);
+            },
+
+            playHat(t) {
+                const osc = this.ctx.createOscillator();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(800, t);
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.05, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+                osc.connect(gain); gain.connect(this.masterGain);
+                osc.start(t); osc.stop(t+0.05);
+            },
+
+            playChord(t, freqs) {
+                freqs.forEach(f => {
+                    const osc = this.ctx.createOscillator();
+                    osc.type = 'triangle';
+                    osc.frequency.value = f;
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(0, t);
+                    gain.gain.linearRampToValueAtTime(0.05, t + 0.1);
+                    gain.gain.linearRampToValueAtTime(0, t + 2.0);
+                    osc.connect(gain); gain.connect(this.masterGain);
+                    osc.start(t); osc.stop(t + 2.0);
+                });
+            },
+
+            playWin() {
+                const t = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine'; osc.frequency.setValueAtTime(400, t);
+                osc.frequency.linearRampToValueAtTime(1200, t + 0.3);
+                gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(0.3, t + 0.1);
+                gain.gain.linearRampToValueAtTime(0, t + 0.3);
+                osc.connect(gain); gain.connect(this.masterGain);
+                osc.start(t); osc.stop(t+0.3);
+            },
+
+            playLose() {
+                const t = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(100, t);
+                osc.frequency.linearRampToValueAtTime(50, t + 0.5);
+                gain.gain.setValueAtTime(0.2, t); gain.gain.linearRampToValueAtTime(0, t + 0.5);
+                osc.connect(gain); gain.connect(this.masterGain);
+                osc.start(t); osc.stop(t+0.5);
+            },
+
+            startAlarm() {
+                if(this.alarmOsc) return;
+                const t = this.ctx.currentTime;
+                this.alarmOsc = this.ctx.createOscillator();
+                this.alarmOsc.type = 'square'; this.alarmOsc.frequency.setValueAtTime(800, t);
+                const lfo = this.ctx.createOscillator();
+                lfo.frequency.value = 5; 
+                const mod = this.ctx.createGain(); mod.gain.value = 200;
+                lfo.connect(mod); mod.connect(this.alarmOsc.frequency);
+                this.alarmGain = this.ctx.createGain(); this.alarmGain.gain.value = 0.5;
+                this.alarmOsc.connect(this.alarmGain); this.alarmGain.connect(this.ctx.destination);
+                this.alarmOsc.start(); lfo.start(); this.alarmLfo = lfo;
+            },
+
+            stopAlarm() {
+                if(this.alarmOsc) {
+                    this.alarmOsc.stop(); this.alarmLfo.stop(); this.alarmOsc = null;
+                }
+            }
+        };
+
+        // =======================================================
+        // ✨ VISUAL FX
+        // =======================================================
+        const VFX = {
+            canvas: document.getElementById('fx-canvas'),
+            ctx: null,
+            particles: [],
+            
+            init() {
+                this.ctx = this.canvas.getContext('2d');
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                this.loop();
+            },
+            
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            },
+            
+            spawnLove() {
+                for(let i=0; i<30; i++) {
+                    this.particles.push({
+                        x: window.innerWidth/2, y: window.innerHeight/2,
+                        vx: (Math.random()-0.5)*15, vy: (Math.random()-0.5)*15,
+                        life: 1, color: `hsl(${Math.random()*50 + 320}, 100%, 70%)`,
+                        size: Math.random()*20+10, type: 'heart'
+                    });
+                }
+            },
+            
+            drawHeart(x, y, size, color) {
+                this.ctx.fillStyle = color;
+                this.ctx.beginPath();
+                this.ctx.moveTo(x, y);
+                this.ctx.bezierCurveTo(x-size/2, y-size/2, x-size, y+size/3, x, y+size);
+                this.ctx.bezierCurveTo(x+size, y+size/3, x+size/2, y-size/2, x, y);
+                this.ctx.fill();
+            },
+            
+            loop() {
+                this.ctx.clearRect(0,0,this.canvas.width, this.canvas.height);
+                for(let i=this.particles.length-1; i>=0; i--) {
+                    let p = this.particles[i];
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.5; p.life -= 0.02;
+                    this.ctx.globalAlpha = p.life;
+                    if(p.type === 'heart') this.drawHeart(p.x, p.y, p.size, p.color);
+                    if(p.life <= 0) this.particles.splice(i,1);
+                }
+                requestAnimationFrame(() => this.loop());
+            }
+        };
+
+        // =======================================================
+        // 🎮 GAME LOGIC
+        // =======================================================
+        const App = {
+            userId: null,
+            score: 0,
+            
+            nav(from, to) {
+                document.getElementById(from).classList.remove('visible');
+                document.getElementById(from).classList.add('hidden');
+                const t = document.getElementById(to);
+                t.classList.remove('hidden');
+                setTimeout(() => t.classList.add('visible'), 50);
+            },
+
+            boot() {
+                AudioEngine.init();
+                AudioEngine.startMusic();
+                VFX.init();
+                this.nav('screen-boot', 'screen-login');
+            },
+
+            login() {
+                const name = document.getElementById('inp-name').value.trim();
+                if(!name) return alert("Isi nama dulu dong bestie!");
+
+                this.userId = "user_" + Date.now();
+                
+                if(db) {
+                    const userRef = ref(db, 'players/' + this.userId);
+                    set(userRef, {
+                        name: name, score: 0, isPinged: false,
+                        status: 'online', lastActive: serverTimestamp()
+                    });
+                    onValue(ref(db, 'players/' + this.userId + '/isPinged'), (snap) => {
+                        const isPinged = snap.val();
+                        if(isPinged === true) this.triggerAlarm();
+                    });
+                    onDisconnect(userRef).remove();
+                }
+
+                document.getElementById('hud-name').innerText = name;
+                Game.init();
+                this.nav('screen-login', 'screen-game');
+            },
+
+            triggerAlarm() {
+                document.getElementById('snitch-alarm').style.display = 'flex';
+                AudioEngine.startAlarm();
+                if(navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]);
+            },
+
+            surrender() {
+                document.getElementById('snitch-alarm').style.display = 'none';
+                AudioEngine.stopAlarm();
+                if(db) update(ref(db, 'players/' + this.userId), { isPinged: false });
+            }
+        };
+
+        const Game = {
+            targetA: 0,
+            targetB: 0,
+            timer: 120,
+            timerInterval: null,
+
+            init() {
+                this.generate();
+                this.startTimer();
+            },
+
+            startTimer() {
+                const timerEl = document.getElementById('hud-timer');
+                if(this.timerInterval) clearInterval(this.timerInterval);
+
+                this.timerInterval = setInterval(() => {
+                    this.timer--;
+                    timerEl.innerText = `⏱️ ${this.timer}s`;
+
+                    if(this.timer <= 10) {
+                        timerEl.classList.add('timer-warning');
+                    } else {
+                        timerEl.classList.remove('timer-warning');
+                    }
+
+                    if(this.timer <= 0) {
+                        this.finish();
+                    }
+                }, 1000);
+            },
+
+            finish() {
+                clearInterval(this.timerInterval);
+                document.getElementById('final-score').innerText = App.score;
+                this.showReaction("😭", "Waktu Habis!");
+                
+                // Switch Screen instead of Reload
+                setTimeout(() => {
+                     App.nav('screen-game', 'screen-result');
+                }, 1500);
+            },
+
+            restart() {
+                // Reset Internal State
+                App.score = 0;
+                this.timer = 120;
+                
+                // Update UI
+                document.getElementById('hud-score').innerText = 0;
+                document.getElementById('hud-timer').innerText = "⏱️ 120s";
+                document.getElementById('hud-timer').classList.remove('timer-warning');
+                
+                // Reset Database Score (Optional - to sync reset)
+                if(db) update(ref(db, 'players/' + App.userId), { score: 0 });
+
+                // Start again
+                this.generate();
+                this.startTimer();
+                App.nav('screen-result', 'screen-game');
+            },
+            
+            generate() {
+                this.targetA = Math.floor(Math.random() * 19) - 9;
+                this.targetB = Math.floor(Math.random() * 19) - 9;
+                if(this.targetA === 0) this.targetA = 1;
+                if(this.targetB === 0) this.targetB = 2;
+
+                const b = this.targetA + this.targetB;
+                const c = this.targetA * this.targetB;
+
+                let bStr = b >= 0 ? `+ ${b}x` : `- ${Math.abs(b)}x`;
+                let cStr = c >= 0 ? `+ ${c}` : `- ${Math.abs(c)}`;
+                
+                if(b === 0) bStr = "";
+                if(Math.abs(b) === 1) bStr = b > 0 ? "+ x" : "- x";
+
+                const eq = `x² ${bStr} ${cStr} = 0`;
+                document.getElementById('eq-text').innerText = eq;
+                
+                document.getElementById('inp-a').value = '';
+                document.getElementById('inp-b').value = '';
+            },
+
+            check() {
+                const valA = document.getElementById('inp-a').value;
+                const valB = document.getElementById('inp-b').value;
+                
+                if(valA === '' || valB === '') {
+                    this.showReaction("🥺", "Diisi dulu dong sayang! 🥺");
+                    return;
+                }
+
+                const a = parseInt(valA);
+                const b = parseInt(valB);
+
+                const correct = (a === this.targetA && b === this.targetB) || (a === this.targetB && b === this.targetA);
+
+                if(correct) {
+                    App.score += 10;
+                    document.getElementById('hud-score').innerText = App.score;
+                    if(db) update(ref(db, 'players/' + App.userId), { score: App.score });
+                    
+                    AudioEngine.playWin();
+                    VFX.spawnLove();
+                    this.showReaction("😘", "Pinter Banget Sih Ayang!");
+                    setTimeout(() => this.generate(), 1500);
+                } else {
+                    AudioEngine.playLose();
+                    this.showReaction("😤", "Duh, Kok Salah Sih!");
+                }
+            },
+
+            showReaction(emoji, text) {
+                const overlay = document.getElementById('reaction-overlay');
+                const card = overlay.querySelector('.reaction-card');
+                
+                document.getElementById('react-emoji').innerText = emoji;
+                document.getElementById('react-text').innerText = text;
+                
+                overlay.style.opacity = 1;
+                card.style.transform = 'scale(1)';
+                
+                setTimeout(() => {
+                    overlay.style.opacity = 0;
+                    card.style.transform = 'scale(0.5)';
+                }, 1200);
+            }
+        };
+
+        // =======================================================
+        // 👮 ADMIN LOGIC
+        // =======================================================
+        const Admin = {
+            showAuth() {
+                const pass = prompt("Password Guru:");
+                if(pass === "guru123") {
+                    App.nav('screen-login', 'screen-admin');
+                    this.syncData();
+                } else {
+                    alert("Salah Password!");
+                }
+            },
+
+            syncData() {
+                if(!db) return;
+                const tbody = document.getElementById('table-body');
+                onValue(ref(db, 'players'), (snapshot) => {
+                    tbody.innerHTML = ''; 
+                    const data = snapshot.val();
+                    if(!data) {
+                        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Belum ada siswa online</td></tr>';
+                        return;
+                    }
+                    const players = Object.entries(data).map(([key, val]) => ({
+                        id: key, ...val
+                    })).sort((a,b) => b.score - a.score);
+
+                    players.forEach(p => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${p.name}</td>
+                            <td style="font-weight:900; color: #5a4b81;">${p.score}</td>
+                            <td style="text-align:center;">
+                                <button class="btn-snitch" onclick="window.triggerSnitch('${p.id}')">🔔</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                });
+            }
+        };
+
+        window.App = App;
+        window.Game = Game;
+        window.Admin = Admin;
+        
+        window.triggerSnitch = (id) => {
+            if(confirm("CIDUK siswa ini? HP mereka akan bunyi alarm!")) {
+                if(db) update(ref(db, 'players/' + id), { isPinged: true });
+            }
+        };
+
+    </script>
+</body>
+</html>
